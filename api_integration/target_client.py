@@ -1,5 +1,5 @@
 import httpx
-from models import SourceUser, TargetUser
+from api_integration.models import SourceUser, TargetUser
 
 
 async def create_user(client: httpx.AsyncClient, user: TargetUser) -> dict:

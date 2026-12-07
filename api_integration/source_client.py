@@ -2,7 +2,7 @@ import requests
 import httpx
 import json
 from pydantic import BaseModel, ValidationError, TypeAdapter
-from models import SourceUser, TargetUser
+from api_integration.models import SourceUser, TargetUser
 from requests.adapters import HTTPAdapter
 
 users_adapter = TypeAdapter(list[SourceUser])
