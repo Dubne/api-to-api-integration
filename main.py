@@ -1,7 +1,7 @@
-from source_client import get_users
-from target_cleint import create_user
-from models import TargetUser, SourceUser
-from mapper import map_user
+from api_integration.source_client import get_users
+from api_to_api.api_integration.target_client import create_user
+from api_integration.models import TargetUser, SourceUser
+from api_integration.mapper import map_user
 from pydantic import TypeAdapter, ValidationError
 import httpx
 from config import settings
