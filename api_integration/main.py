@@ -3,45 +3,42 @@ from target_cleint import create_user
 from models import TargetUser, SourceUser
 from mapper import map_user
 from pydantic import TypeAdapter, ValidationError
-import requests
+import httpx
+from config import settings
 
-def main():
-
+async def main():
     try:
-        raw_users = get_users()
+        async with httpx.Client(
+            url= settings.base_api_url,
+            timeout= settings.timeout
+        ) as client:
+            users = await get_users(client)
 
-    except requests.exceptions.RequestException as exc:
-        print(f"Source API error: {exc}")
-        return
+            if not users:
+                print("No users received")
+                return
 
-    if not raw_users:
-        print("No users received from Source API.")
-        return
+            for user in users:
+                target_user = map_user(user)
 
-    adapter = TypeAdapter(list[SourceUser])
+                result = await create_user(client, target_user)
 
-    try:
-        validated_users = adapter.validate_python(raw_users)
-
+                print(f"Created user: {result}")
+    except httpx.Timeout as exc:
+        print(f"Request timed out {exc}")
+    except httpx.HTTPStatusError as exc:
+        print(
+            f"Http error"
+            f"{exc.response.status_code}"             
+            )
+    except httpx.RequestError as exc:
+        print(f"Network error: {exc}")
     except ValidationError as exc:
-        print(f"Data validation error: {exc}")
-        return
-
-
-    for user in validated_users:
-        target_user = map_user(user)
-
-        try:
-            result = create_user(target_user)
-
-        except requests.exceptions.RequestException as exc:
-            print(f"Target API error: {exc}")
-            return
-
-        print(f"Successfully created user: {result}")
-
-    print("Synchronization completed!")
-
+        print(f"Validation error: {exc}")
+    except Exception as exc:
+        print(f"Unexpected error: {exc}")
+            
+        
 
 if __name__ == "__main__":
     main()
