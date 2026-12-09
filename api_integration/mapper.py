@@ -1,5 +1,4 @@
-import requests
-from api_integration.models import SourceUser, TargetUser, Address, Company
+from api_integration.models import SourceUser, TargetUser
 
 def map_user(user: SourceUser) -> TargetUser:
     return TargetUser(
